@@ -1,0 +1,197 @@
+@model ConversationLog
+@{
+    ViewData["Title"] = "Conversación " + Model.Id;
+    var duracion = Model.EndedAt.HasValue
+        ? (Model.EndedAt.Value - Model.StartedAt)
+        : (DateTime.Now - Model.StartedAt);
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">← Volver</a>
+        <h2 class="mb-0">
+            @if (Model.Type == "voice")
+            {
+                <span>🎙️ Conversación de Voz</span>
+            }
+            else
+            {
+                <span>💬 Conversación de Texto</span>
+            }
+            <small class="text-muted fs-6 ms-2">#@Model.Id</small>
+        </h2>
+    </div>
+
+    <!-- Resumen de la conversación -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <tr>
+                            <td class="text-muted">Inicio</td>
+                            <td class="fw-bold">@Model.StartedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Fin</td>
+                            <td>@(Model.EndedAt.HasValue ? Model.EndedAt.Value.ToString("dd/MM/yyyy HH:mm:ss") : "En curso")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Duración</td>
+                            <td>@duracion.ToString(@"hh\:mm\:ss")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Mensajes</td>
+                            <td>@Model.Messages.Count</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Peticiones</td>
+                            <td>@Model.TotalRequests</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <tr>
+                            <td class="text-muted">Tokens entrada</td>
+                            <td class="fw-bold text-info">@Model.TotalInputTokens.ToString("N0")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Tokens salida</td>
+                            <td class="fw-bold text-info">@Model.TotalOutputTokens.ToString("N0")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Coste Chat</td>
+                            <td class="text-warning">$@Model.TotalChatCost.ToString("F6")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Coste TTS</td>
+                            <td class="text-warning">$@Model.TotalTtsCost.ToString("F6")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Coste STT</td>
+                            <td class="text-warning">$@Model.TotalSttCost.ToString("F6")</td>
+                        </tr>
+                        <tr class="table-success">
+                            <td class="fw-bold">Coste Total</td>
+                            <td class="fw-bold text-success fs-5">$@Model.TotalCost.ToString("F6")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    <h5>Mensajes</h5>
+    @if (!Model.Messages.Any())
+    {
+        <div class="alert alert-info">Esta conversación no tiene mensajes registrados.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width:90px">Hora</th>
+                        <th style="width:80px">Rol</th>
+                        <th>Contenido</th>
+                        <th style="width:130px">Intenciones / Tools</th>
+                        <th class="text-end" style="width:70px">Lat. ms</th>
+                        <th class="text-end" style="width:80px">Tok. In</th>
+                        <th class="text-end" style="width:80px">Tok. Out</th>
+                        <th class="text-end" style="width:70px">STT chr</th>
+                        <th class="text-end" style="width:70px">TTS chr</th>
+                        <th class="text-end" style="width:90px">Coste STT</th>
+                        <th class="text-end" style="width:90px">Coste TTS</th>
+                        <th class="text-end" style="width:90px">Coste Chat</th>
+                        <th class="text-end" style="width:90px">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var msg in Model.Messages)
+                    {
+                        var rowClass = msg.Role == "user" ? "table-light" : "";
+                        <tr class="@rowClass">
+                            <td class="text-muted small text-nowrap">@msg.Timestamp.ToString("HH:mm:ss")</td>
+                            <td>
+                                @if (msg.Role == "user")
+                                {
+                                    <span class="badge bg-primary">Usuario</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Asistente</span>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    var content = msg.Content ?? string.Empty;
+                                    var isLong = content.Length > 120;
+                                    var preview = isLong ? content[..120] + "…" : content;
+                                    var msgId = $"msg-{msg.Timestamp.Ticks}";
+                                }
+                                <span id="@(msgId)-short">@preview</span>
+                                @if (isLong)
+                                {
+                                    <span id="@(msgId)-full" class="d-none">@content</span>
+                                    <a href="#" class="small ms-1"
+                                       onclick="event.preventDefault();
+                                                document.getElementById('@(msgId)-short').classList.toggle('d-none');
+                                                document.getElementById('@(msgId)-full').classList.toggle('d-none');
+                                                this.textContent = this.textContent === 'Ver más' ? 'Ver menos' : 'Ver más';">Ver más</a>
+                                }
+                                @if (!string.IsNullOrEmpty(msg.Error))
+                                {
+                                    <span class="badge bg-danger ms-1" title="@msg.Error">Error</span>
+                                }
+                                @if (msg.IsStaticResponse)
+                                {
+                                    <span class="badge bg-secondary ms-1">Estática</span>
+                                }
+                            </td>
+                            <td class="small">
+                                @if (msg.DetectedIntents != null && msg.DetectedIntents.Count > 0)
+                                {
+                                    <div>
+                                        @foreach (var intent in msg.DetectedIntents)
+                                        {
+                                            <span class="badge bg-info text-dark me-1">@intent</span>
+                                        }
+                                    </div>
+                                }
+                                @if (msg.ToolsExecuted != null && msg.ToolsExecuted.Count > 0)
+                                {
+                                    <div class="mt-1">
+                                        @foreach (var tool in msg.ToolsExecuted)
+                                        {
+                                            <span class="badge bg-warning text-dark me-1">⚙ @tool</span>
+                                        }
+                                    </div>
+                                }
+                                @if ((msg.DetectedIntents == null || msg.DetectedIntents.Count == 0) && (msg.ToolsExecuted == null || msg.ToolsExecuted.Count == 0))
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td class="text-end small">@(msg.LatencyMs > 0 ? msg.LatencyMs + " ms" : "-")</td>
+                            <td class="text-end text-info">@(msg.InputTokens > 0 ? msg.InputTokens.ToString("N0") : "-")</td>
+                            <td class="text-end text-info">@(msg.OutputTokens > 0 ? msg.OutputTokens.ToString("N0") : "-")</td>
+                            <td class="text-end">@(msg.SttChars > 0 ? msg.SttChars.ToString("N0") : "-")</td>
+                            <td class="text-end">@(msg.TtsChars > 0 ? msg.TtsChars.ToString("N0") : "-")</td>
+                            <td class="text-end text-warning small">@(msg.SttCost > 0 ? "$" + msg.SttCost.ToString("F6") : "-")</td>
+                            <td class="text-end text-warning small">@(msg.TtsCost > 0 ? "$" + msg.TtsCost.ToString("F6") : "-")</td>
+                            <td class="text-end text-warning small">@(msg.ChatCost > 0 ? "$" + msg.ChatCost.ToString("F6") : "-")</td>
+                            <td class="text-end fw-bold text-success small">@(msg.TotalCost > 0 ? "$" + msg.TotalCost.ToString("F6") : "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

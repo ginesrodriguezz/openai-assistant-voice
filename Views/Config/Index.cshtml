@@ -1,0 +1,222 @@
+@model OpenAIConfig
+@{
+    ViewData["Title"] = "Configuración del Asistente";
+}
+
+<div class="container mt-4">
+    <h2>Configuración del Asistente</h2>
+    <hr />
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Save" method="post" class="card shadow">
+        <div class="card-header bg-white">
+            <ul class="nav nav-tabs card-header-tabs" id="configTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">1. Datos Generales</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages" type="button" role="tab">2. Mensajes e Info</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="centro-tab" data-bs-toggle="tab" data-bs-target="#centro" type="button" role="tab">3. Centro & Módulos</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="api-tab" data-bs-toggle="tab" data-bs-target="#api" type="button" role="tab">4. API y Modelos</button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="configTabsContent">
+                <!-- Tab 1: Datos Generales -->
+                <div class="tab-pane fade show active" id="general" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="BotName" class="form-label font-weight-bold">Nombre del Asistente</label>
+                            <input asp-for="BotName" class="form-control" placeholder="Ej: Sofía" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Voice" class="form-label font-weight-bold">Voz del Asistente</label>
+                            <select asp-for="Voice" class="form-select">
+                                <option value="alloy">Alloy</option>
+                                <option value="ash">Ash</option>
+                                <option value="ballad">Ballad</option>
+                                <option value="coral">Coral</option>
+                                <option value="echo">Echo</option>
+                                <option value="fable">Fable</option>
+                                <option value="nova">Nova</option>
+                                <option value="onyx">Onyx</option>
+                                <option value="sage">Sage</option>
+                                <option value="shimmer">Shimmer</option>
+                                <option value="verse">Verse</option>
+                                <option value="marin">Marin</option>
+                                <option value="cedar">Cedar</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Tone" class="form-label font-weight-bold">Tono</label>
+                            <input asp-for="Tone" class="form-control" placeholder="Ej: Amable, formal, divertido..." />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CommunicationStyle" class="form-label font-weight-bold">Estilo de Comunicación</label>
+                            <input asp-for="CommunicationStyle" class="form-control" placeholder="Ej: Conciso, detallado..." />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="SystemPrompt" class="form-label font-weight-bold">Rol e Instrucciones adicionales</label>
+                            <textarea asp-for="SystemPrompt" rows="8" class="form-control"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Mensajes -->
+                <div class="tab-pane fade" id="messages" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="WelcomeMessage" class="form-label font-weight-bold">Mensaje Inicial (Texto)</label>
+                            <textarea asp-for="WelcomeMessage" rows="2" class="form-control"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="welcomeMessageVoice" class="form-label font-weight-bold">Mensaje Inicial (Voz)</label>
+                            <textarea asp-for="welcomeMessageVoice" rows="2" class="form-control"></textarea>
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="GeneralInfo" class="form-label font-weight-bold">Información General del Centro</label>
+                            <textarea asp-for="GeneralInfo" rows="3" class="form-control"></textarea>
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="ContactInfo" class="form-label font-weight-bold">Información de Contacto</label>
+                            <textarea asp-for="ContactInfo" rows="2" class="form-control"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Disclaimer" class="form-label font-weight-bold">Disclaimer / Políticas</label>
+                            <input asp-for="Disclaimer" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PrivacyUrl" class="form-label font-weight-bold">URL Política Privacidad</label>
+                            <input asp-for="PrivacyUrl" type="url" class="form-control" placeholder="https://..." />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Centro & Módulos -->
+                <div class="tab-pane fade" id="centro" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Phone" class="form-label fw-bold">Teléfono</label>
+                            <input asp-for="Phone" class="form-control" placeholder="Ej: 932 095 222" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="WebUrl" class="form-label fw-bold">Página Web</label>
+                            <input asp-for="WebUrl" class="form-control" placeholder="Ej: FisioBarcelona.com" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Address" class="form-label fw-bold">Dirección</label>
+                            <input asp-for="Address" class="form-control" placeholder="Ej: C/ Diputació 220, 08007 Barcelona" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Schedule" class="form-label fw-bold">Horario</label>
+                            <input asp-for="Schedule" class="form-control" placeholder="Ej: Lunes a Viernes de 9:00 a 20:00, Sábado de 10:00 a 14:00." />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Servicios / Especialidades</label>
+                            <small class="text-muted d-block mb-1">Un servicio por línea</small>
+                            <textarea name="servicesText" rows="7" class="form-control font-monospace">@string.Join("\n", Model.Services)</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Equipo</label>
+                            <small class="text-muted d-block mb-1">Un miembro por línea</small>
+                            <textarea name="teamText" rows="7" class="form-control font-monospace">@string.Join("\n", Model.Team)</textarea>
+                        </div>
+
+                        <div class="col-12 mt-2">
+                            <label class="form-label fw-bold">Módulos habilitados</label>
+                            <small class="text-muted d-block mb-2">Deja todo sin marcar para habilitar todos los módulos (recomendado). Marca solo los que quieras activar para este cliente.</small>
+                            <div class="d-flex flex-wrap gap-3">
+                                @{
+                                    var availableModules = new[] {
+                                        ("appointments", "Gestión de Citas"),
+                                        ("center_info", "Información del Centro"),
+                                        ("leave_message", "Dejar Mensaje"),
+                                        ("human_escalation", "Derivación a Humano")
+                                    };
+                                    foreach (var (id, label) in availableModules)
+                                    {
+                                        var isChecked = Model.EnabledModules.Contains(id);
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="enabledModuleIds" value="@id" id="mod_@id" @(isChecked ? "checked" : "") />
+                                            <label class="form-check-label" for="mod_@id">@label</label>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: API y Modelos -->
+                <div class="tab-pane fade" id="api" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="ApiKey" class="form-label font-weight-bold">API Key</label>
+                            <input asp-for="ApiKey" type="password" class="form-control" value="@Model.ApiKey" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Model" class="form-label font-weight-bold">Modelo Texto (Chat)</label>
+                            <select asp-for="Model" class="form-select">
+                                <option value="gpt-4o">gpt-4o</option>
+                                <option value="gpt-4o-mini">gpt-4o-mini</option>
+                                <option value="o1">o1</option>
+                                <option value="o1-mini">o1-mini</option>
+                                <option value="gpt-4-turbo">gpt-4-turbo</option>
+                                <option value="gpt-4">gpt-4</option>
+                                <option value="gpt-3.5-turbo">gpt-3.5-turbo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Language" class="form-label font-weight-bold">Idioma del Asistente</label>
+                            <select asp-for="Language" class="form-select">
+                                <option value="es-ES">Español (España)</option>
+                                <option value="en-US">English (United States)</option>
+                                <option value="fr-FR">Français (France)</option>
+                                <option value="de-DE">Deutsch (Deutschland)</option>
+                                <option value="it-IT">Italiano (Italia)</option>
+                                <option value="pt-BR">Português (Brasil)</option>
+                                <option value="ja-JP">日本語 (日本)</option>
+                                <option value="ko-KR">한국어 (대한민국)</option>
+                                <option value="zh-CN">中文 (中国)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="RealtimeModel" class="form-label font-weight-bold">Modelo Realtime</label>
+                            <select asp-for="RealtimeModel" class="form-select">
+                                <option value="gpt-4o-realtime-preview">gpt-4o-realtime-preview</option>
+                                <option value="gpt-4o-mini-realtime-preview">gpt-4o-mini-realtime-preview</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Temperature" class="form-label font-weight-bold">Temperatura</label>
+                            <input asp-for="Temperature" type="number" step="0.1" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="MaxTokens" class="form-label font-weight-bold">Max Tokens</label>
+                            <input asp-for="MaxTokens" type="number" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Speed" class="form-label font-weight-bold">Velocidad Voz</label>
+                            <input asp-for="Speed" type="number" step="0.01" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-end bg-light">
+            <button type="submit" class="btn btn-primary btn-lg px-5">Guardar Cambios</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,74 @@
+@inject OpenAIWeb.Services.Interfaces.IConfigService ConfigService
+@{
+    ViewData["Title"] = "Inicio - Asistente de IA";
+    var config = ConfigService.GetConfig();
+}
+
+<div class="hero-section text-center py-5 mb-5 bg-light rounded-4 shadow-sm">
+    <h1 class="display-3 fw-bold text-primary mb-3">Asistente Inteligente</h1>
+    <p class="lead text-muted fs-4">Gestión de citas y atención al cliente automatizada para tu centro.</p>
+</div>
+
+<div class="row g-4">
+    <!-- Chat de Texto -->
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 rounded-4 transition-hover">
+            <div class="card-body text-center p-4">
+                <div class="mb-3 text-primary display-4">
+                    <i class="bi bi-chat-dots">💬</i>
+                </div>
+                <h3 class="card-title fw-bold">Chat de Texto</h3>
+                <p class="card-text text-muted">Interactúa con @config.BotName a través de mensajes de texto. Ideal para consultas rápidas y gestión de citas guiada.</p>
+                <div class="mt-auto">
+                    <a asp-controller="Chat" asp-action="Index" class="btn btn-primary rounded-pill px-4 mt-2">Ir al Chat</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat de Voz (Realtime) -->
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 rounded-4 border-primary transition-hover" style="border-width: 2px !important;">
+            <div class="card-body text-center p-4">
+                <div class="mb-3 text-success display-4">
+                    <i class="bi bi-mic-fill">🎙️</i>
+                </div>
+                <h3 class="card-title fw-bold">Chat de Voz Realtime</h3>
+                <p class="card-text text-muted">Conversa de forma fluida y natural. Nuestra IA de voz de baja latencia te permite hablar como si fuera una llamada real.</p>
+                <div class="mt-auto">
+                    <a asp-controller="ChatVoz" asp-action="Index" class="btn btn-success rounded-pill px-4 mt-2">Iniciar Llamada</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuración -->
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 rounded-4 transition-hover">
+            <div class="card-body text-center p-4">
+                <div class="mb-3 text-secondary display-4">
+                    <i class="bi bi-gear-fill">⚙️</i>
+                </div>
+                <h3 class="card-title fw-bold">Configuración</h3>
+                <p class="card-text text-muted">Personaliza el nombre, la voz, el idioma y la información base que utiliza la IA para atender a los pacientes.</p>
+                <div class="mt-auto">
+                    <a asp-controller="Config" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 mt-2">Ajustes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-hover {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .transition-hover:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+    .hero-section {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 1px solid rgba(0,0,0,.05);
+    }
+</style>

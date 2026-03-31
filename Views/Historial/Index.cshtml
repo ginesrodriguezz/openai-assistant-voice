@@ -1,0 +1,240 @@
+@model HistorialIndexViewModel
+@{
+    ViewData["Title"] = "Historial de Conversaciones";
+
+    var totalConversaciones = Model.TotalCount;
+    var totalPeticiones     = Model.TotalPeticiones;
+    var totalInputTokens    = Model.TotalInputTokens;
+    var totalOutputTokens   = Model.TotalOutputTokens;
+    var totalChatCost       = Model.TotalChatCost;
+    var totalTtsCost        = Model.TotalTtsCost;
+    var totalSttCost        = Model.TotalSttCost;
+    var totalCost           = Model.TotalCost;
+}
+
+<div class="container mt-4">
+    <h2>Historial de Conversaciones</h2>
+    <hr />
+
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+            <label class="form-label small text-muted">Desde</label>
+            <input type="date" name="from" class="form-control"
+                   value="@(Model.From.HasValue ? Model.From.Value.ToString("yyyy-MM-dd") : "")" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted">Hasta</label>
+            <input type="date" name="to" class="form-control"
+                   value="@(Model.To.HasValue ? Model.To.Value.ToString("yyyy-MM-dd") : "")" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted">Tipo</label>
+            <select name="convType" class="form-select">
+                <option value="all" selected="@(string.IsNullOrWhiteSpace(Model.ConversationType) || Model.ConversationType == "all")">Todos</option>
+                <option value="text" selected="@(Model.ConversationType == "text")">Texto</option>
+                <option value="voice" selected="@(Model.ConversationType == "voice")">Voz</option>
+            </select>
+        </div>
+        <div class="col-auto" style="min-width:240px">
+            <label class="form-label small text-muted">Buscar</label>
+            <input type="text" name="q" class="form-control" placeholder="id o session"
+                   value="@(Model.Query ?? "")" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted">PageSize</label>
+            <select name="pageSize" class="form-select">
+                <option value="10" selected="@(Model.PageSize == 10)">10</option>
+                <option value="25" selected="@(Model.PageSize == 25)">25</option>
+                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary px-4">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="mb-3 text-muted small">
+        Resultados: <span class="fw-semibold text-dark">@Model.TotalCount</span>
+        · Página <span class="fw-semibold">@Model.PageIndex</span> de <span class="fw-semibold">@Model.TotalPages</span>
+    </div>
+
+    <!-- Cómputo global -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-primary">
+                <div class="card-body py-3">
+                    <div class="fs-4 fw-bold text-primary">@totalConversaciones</div>
+                    <div class="small text-muted">Conversaciones</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-secondary">
+                <div class="card-body py-3">
+                    <div class="fs-4 fw-bold text-secondary">@totalPeticiones</div>
+                    <div class="small text-muted">Peticiones totales</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-info">
+                <div class="card-body py-3">
+                    <div class="fs-5 fw-bold text-info">@totalInputTokens.ToString("N0")</div>
+                    <div class="small text-muted">Tokens entrada</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-info">
+                <div class="card-body py-3">
+                    <div class="fs-5 fw-bold text-info">@totalOutputTokens.ToString("N0")</div>
+                    <div class="small text-muted">Tokens salida</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body py-3">
+                    <div class="fs-5 fw-bold text-warning">$@totalChatCost.ToString("F6")</div>
+                    <div class="small text-muted">Coste Chat</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body py-3">
+                    <div class="fs-5 fw-bold text-warning">$@totalTtsCost.ToString("F6")</div>
+                    <div class="small text-muted">Coste TTS</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body py-3">
+                    <div class="fs-5 fw-bold text-warning">$@totalSttCost.ToString("F6")</div>
+                    <div class="small text-muted">Coste STT</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-success bg-success bg-opacity-10">
+                <div class="card-body py-3">
+                    <div class="fs-4 fw-bold text-success">$@totalCost.ToString("F6")</div>
+                    <div class="small text-muted fw-bold">COSTE TOTAL</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de conversaciones -->
+    @if (Model.Items == null || !Model.Items.Any())
+    {
+        <div class="alert alert-info">No hay conversaciones registradas todavía. Inicia un chat de texto o de voz.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Mensajes</th>
+                        <th class="text-end" style="width:120px">Lat. prom</th>
+                        <th class="text-end" style="width:110px">Intents</th>
+                        <th class="text-end" style="width:95px">Tools</th>
+                        <th class="text-end" style="width:110px">Estática</th>
+                        <th class="text-end" style="width:90px">Errores</th>
+                        <th>Peticiones</th>
+                        <th>Tokens In</th>
+                        <th>Tokens Out</th>
+                        <th>Coste Chat</th>
+                        <th>Coste TTS</th>
+                        <th>Coste STT</th>
+                        <th>Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var conv in Model.Items)
+                    {
+                        var latencyCount = conv.Messages.Count(m => m.LatencyMs > 0);
+                        var avgLatency = latencyCount > 0
+                            ? (long)Math.Round(conv.Messages.Where(m => m.LatencyMs > 0).Sum(m => m.LatencyMs) / (double)latencyCount)
+                            : 0;
+                        var intentsCount = conv.Messages.Sum(m => m.DetectedIntents?.Count ?? 0);
+                        var toolsCount = conv.Messages.Sum(m => m.ToolsExecuted?.Count ?? 0);
+                        var staticCount = conv.Messages.Count(m => m.IsStaticResponse);
+                        var errorCount = conv.Messages.Count(m => !string.IsNullOrWhiteSpace(m.Error));
+
+                        <tr>
+                            <td class="text-nowrap">
+                                <div>@conv.StartedAt.ToString("dd/MM/yyyy")</div>
+                                <div class="text-muted small">@conv.StartedAt.ToString("HH:mm:ss")</div>
+                            </td>
+                            <td>
+                                @if (conv.Type == "voice")
+                                {
+                                    <span class="badge bg-dark">🎙️ Voz</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">💬 Texto</span>
+                                }
+                            </td>
+                            <td class="text-center">@conv.Messages.Count</td>
+                            <td class="text-end small">@(avgLatency > 0 ? avgLatency + " ms" : "-")</td>
+                            <td class="text-end">@intentsCount</td>
+                            <td class="text-end">@toolsCount</td>
+                            <td class="text-end">@staticCount</td>
+                            <td class="text-end">@errorCount</td>
+                            <td class="text-center">@conv.TotalRequests</td>
+                            <td class="text-end">@conv.TotalInputTokens.ToString("N0")</td>
+                            <td class="text-end">@conv.TotalOutputTokens.ToString("N0")</td>
+                            <td class="text-end text-warning">$@conv.TotalChatCost.ToString("F6")</td>
+                            <td class="text-end text-warning">$@conv.TotalTtsCost.ToString("F6")</td>
+                            <td class="text-end text-warning">$@conv.TotalSttCost.ToString("F6")</td>
+                            <td class="text-end fw-bold text-success">$@conv.TotalCost.ToString("F6")</td>
+                            <td>
+                                <a asp-action="Detail" asp-route-id="@conv.Id" class="btn btn-sm btn-outline-primary">Ver</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div>
+                @if (Model.HasPrev)
+                {
+                    <a asp-action="Index"
+                       asp-route-from="@(Model.From.HasValue ? Model.From.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-to="@(Model.To.HasValue ? Model.To.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-convType="@Model.ConversationType"
+                       asp-route-q="@Model.Query"
+                       asp-route-page="@(Model.PageIndex - 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn btn-sm btn-outline-primary">Anterior</a>
+                }
+            </div>
+            <div class="text-muted small">Navegación</div>
+            <div>
+                @if (Model.HasNext)
+                {
+                    <a asp-action="Index"
+                       asp-route-from="@(Model.From.HasValue ? Model.From.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-to="@(Model.To.HasValue ? Model.To.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-convType="@Model.ConversationType"
+                       asp-route-q="@Model.Query"
+                       asp-route-page="@(Model.PageIndex + 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn btn-sm btn-outline-primary">Siguiente</a>
+                }
+            </div>
+        </div>
+    }
+</div>

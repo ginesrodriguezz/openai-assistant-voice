@@ -1,0 +1,71 @@
+@inject OpenAIWeb.Services.Interfaces.IConfigService ConfigService
+@{
+    var config = ConfigService.GetConfig();
+    ViewData["Title"] = "Chat con " + config.BotName;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Chat con @config.BotName</h4>
+                </div>
+                <div class="card-body">
+                    <div id="chat-container" class="mb-3 p-3 border rounded bg-light" style="height: 400px; overflow-y: auto;">
+                        <div class="ai-message message">
+                            <strong>@config.BotName:</strong> @config.WelcomeMessage
+                        </div>
+                    </div>
+
+                    <div id="recording-status" class="alert alert-danger d-none mb-2 py-1 px-3">
+                        <span class="spinner-grow spinner-grow-sm text-danger" role="status"></span>
+                        Grabando audio...
+                    </div>
+
+                    <div class="input-group">
+                        <button id="btn-record" class="btn btn-outline-danger" title="Grabar voz">
+                            <i class="bi bi-mic-fill">🎤</i>
+                        </button>
+                        <input type="text" id="input-message" class="form-control" placeholder="Escribe un mensaje..." />
+                        <button id="btn-send" class="btn btn-primary">Enviar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<audio id="audio-player" class="d-none"></audio>
+
+@section Scripts {
+    <script>
+        window.BOT_NAME = "@Html.Raw(config.BotName)";
+    </script>
+    <script src="~/js/chat.js"></script>
+}
+
+<style>
+    .message {
+        margin-bottom: 10px;
+        padding: 8px 12px;
+        border-radius: 15px;
+        max-width: 80%;
+    }
+    .user-message {
+        background-color: #007bff;
+        color: white;
+        align-self: flex-end;
+        margin-left: auto;
+    }
+    .ai-message {
+        background-color: #e9ecef;
+        color: #212529;
+        align-self: flex-start;
+        margin-right: auto;
+    }
+    #chat-container {
+        display: flex;
+        flex-direction: column;
+    }
+</style>

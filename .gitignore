@@ -1,0 +1,29 @@
+## Runtime data files
+Data/
+
+## Rider cache
+.idea/
+.idea_modules/
+*.sln.iml
+
+## Visual Studio cache/options
+.vs/
+.vscode/
+
+## Local environment files
+.env
+.env.local
+appsettings.local.json
+
+## NuGet
+obj/
+bin/
+packages/
+*.nupkg
+
+## Logs
+logs/
+*.log
+
+# App Configuration
+configai.json

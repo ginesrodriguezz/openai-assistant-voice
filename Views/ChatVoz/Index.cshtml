@@ -1,0 +1,48 @@
+@inject OpenAIWeb.Services.Interfaces.IConfigService ConfigService
+@{
+    ViewData["Title"] = "Chat de Voz Realtime";
+    var config = ConfigService.GetConfig();
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2 text-center">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white py-3">
+                    <h4 class="mb-0">Llamada con @config.BotName</h4>
+                </div>
+                <div class="card-body py-5">
+                    <div id="status-container" class="mb-4">
+                        <div id="voice-indicator" class="voice-inactive mb-3">
+                            <i class="bi bi-person-circle display-1">👤</i>
+                        </div>
+                        <h3 id="call-status">Lista para empezar</h3>
+                    </div>
+
+                    <div id="controls">
+                        <button id="btn-start-call" class="btn btn-success btn-lg px-5 rounded-pill shadow">
+                            <i class="bi bi-telephone-fill me-2">📞</i> Iniciar Llamada
+                        </button>
+                        <button id="btn-end-call" class="btn btn-danger btn-lg px-5 rounded-pill shadow d-none">
+                            <i class="bi bi-telephone-x-fill me-2">🔴</i> Finalizar
+                        </button>
+                    </div>
+
+                    <div id="error-container" class="alert alert-danger d-none mt-3"></div>
+
+                    <div id="transcript-container" class="mt-4 p-3 border rounded bg-light text-start" style="height: 150px; overflow-y: auto;">
+                        <div class="text-muted small italic">La transcripción aparecerá aquí...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.BOT_NAME = "@Html.Raw(config.BotName)";
+    </script>
+    <script src="~/js/realtime.js"></script>
+}
+

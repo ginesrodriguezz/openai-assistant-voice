@@ -1,0 +1,45 @@
+{
+  "ApiKey": "TU_OPENAI_API_KEY_AQUI",
+  "Model": "gpt-4o-mini",
+  "Voice": "alloy",
+  "Speed": 1.0,
+  "Temperature": 0.6,
+  "MaxTokens": 150,
+  "Language": "es-ES",
+  "SystemPrompt": null,
+  "RealtimeModel": "gpt-4o-mini-realtime-preview",
+  "BotName": "Sofía",
+  "Tone": "Amable y Profesional",
+  "CommunicationStyle": "Directo y conciso",
+  "WelcomeMessage": "Hola, soy Sofía. ¿En qué puedo ayudarte?",
+  "welcomeMessageVoice": "Hola, soy Sofía. ¿Cómo puedo ayudarte hoy?",
+  "GeneralInfo": "FisioBarcelona es un centro de fisioterapia integral ubicado en el corazón de Barcelona, ofreciendo tratamientos personalizados para todo tipo de lesiones musculoesqueléticas y recuperación funcional. Fundado en 2015, cuenta con un equipo de fisioterapeutas especializados que combinan técnicas manuales, electroterapia y programas de ejercicio supervisado. El centro dispone de modernas instalaciones con gimnasio de rehabilitación, cabinas privadas y equipamiento de última generación. Además, mantiene convenios con seguros y mutuas para facilitar el acceso a los tratamientos.",
+  "ContactInfo": "Teléfono: +34 932 095 222\r\nWeb: https://www.FisioBarcelona.com/",
+  "Disclaimer": "Política de Privacidad La presente Política de Privacidad tiene por objeto informar sobre el tratamiento de los datos personales proporcionados por las personas usuarias.  1. Responsable del Tratamiento Los datos serán tratados por [Nombre de la entidad], como responsable del tratamiento. Contacto: [correo y dirección de la entidad].  2. Datos Recogidos Podemos solicitar y tratar datos identificativos y de contacto, así como cualquier otra información necesaria para la prestación del servicio o la correcta atención a la persona usuaria.  3. Finalidad del Tratamiento Los datos se emplean exclusivamente para atender solicitudes, gestionar comunicaciones, prestar los servicios ofrecidos y cumplir con las obligaciones legales aplicables. La entidad procurará que la información tratada no sea almacenada en caché del navegador más allá de lo estrictamente necesario para la prestación del servicio.  4. Base Jurídica El tratamiento se realiza en base al consentimiento de la persona usuaria, así como al interés legítimo y obligaciones derivadas de la relación establecida.  5. Cesión de Datos No se realizará cesión de datos a terceros salvo obligación legal, exigencia administrativa o cuando sea necesario para la prestación del servicio.  6. Conservación Los datos se conservarán durante el tiempo imprescindible para la finalidad con la que fueron recabados y para el cumplimiento de obligaciones legales. Una vez finalizados dichos plazos, serán eliminados o anonimizados.  7. Seguridad La entidad aplica medidas técnicas y organizativas adecuadas para garantizar la protección de la información y evitar su alteración, pérdida o acceso no autorizado.  8. Derechos de las Personas Interesadas Las personas usuarias podrán ejercer sus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad dirigiendo una solicitud a: [correo de contacto del responsable].  Asimismo, podrán presentar reclamación ante la autoridad de control competente si consideran vulnerados sus derechos.  9. Actualizaciones La entidad se reserva el derecho de modificar esta Política de Privacidad con el fin de adaptarla a cambios normativos o mejoras del servicio. La versión vigente estará siempre disponible.",
+  "PrivacyUrl": null,
+  "Phone": "932 095 222",
+  "WebUrl": "FisioBarcelona.com",
+  "Address": "C/ Diputació 220, 08007 Barcelona",
+  "Schedule": "Lunes a Viernes de 9:00 a 20:00, Sábado de 10:00 a 14:00. Domingos cerrado.",
+  "Services": [
+    "Fisioterapia deportiva",
+    "Rehabilitación postoperatoria",
+    "Terapia manual",
+    "Reeducación postural",
+    "Masaje terapéutico",
+    "Fisioterapia respiratoria",
+    "Electroterapia",
+    "Punción seca"
+  ],
+  "Team": [
+    "Dr. Sergio Martínez López – Fisioterapia deportiva y rehabilitación musculoesquelética",
+    "Dra. Clara Navarro Puig – Terapia manual y reeducación postural",
+    "Dr. Javier Molina Torres – Fisioterapia neurológica y electroterapia"
+  ],
+  "EnabledModules": [
+    "appointments",
+    "center_info",
+    "leave_message",
+    "human_escalation"
+  ]
+}

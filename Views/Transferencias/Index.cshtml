@@ -1,0 +1,176 @@
+@model TransferenciasIndexViewModel
+
+@{
+    ViewData["Title"] = "Transferencias a Humano";
+}
+
+<div class="container mt-4">
+    <h2>Transferencias a humano</h2>
+    <hr />
+
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+            <label class="form-label small text-muted">Desde</label>
+            <input type="date" name="from" class="form-control"
+                   value="@(Model.From.HasValue ? Model.From.Value.ToString("yyyy-MM-dd") : "")" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted">Hasta</label>
+            <input type="date" name="to" class="form-control"
+                   value="@(Model.To.HasValue ? Model.To.Value.ToString("yyyy-MM-dd") : "")" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted">Tipo</label>
+            <select name="convType" class="form-select">
+                <option value="all" selected="@(string.IsNullOrWhiteSpace(Model.ConversationType) || Model.ConversationType == "all")">Todos</option>
+                <option value="text" selected="@(Model.ConversationType == "text")">Texto</option>
+                <option value="voice" selected="@(Model.ConversationType == "voice")">Voz</option>
+            </select>
+        </div>
+        <div class="col-auto" style="min-width:220px">
+            <label class="form-label small text-muted">Buscar</label>
+            <input type="text" name="q" class="form-control" placeholder="id o session"
+                   value="@(Model.Query ?? "")" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted">PageSize</label>
+            <select name="pageSize" class="form-select">
+                <option value="10" selected="@(Model.PageSize == 10)">10</option>
+                <option value="25" selected="@(Model.PageSize == 25)">25</option>
+                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary px-4">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-primary">
+                <div class="card-body py-3">
+                    <div class="fs-4 fw-bold text-primary">@Model.TotalTransferCallCount</div>
+                    <div class="small text-muted">`transfer_call` (total)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-success">
+                <div class="card-body py-3">
+                    <div class="fs-4 fw-bold text-success">@Model.TotalTransferByIntentionCount</div>
+                    <div class="small text-muted">Por intención (`human_escalation`)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body py-3">
+                    <div class="fs-4 fw-bold text-warning">@Model.TotalTransferSuggestionsByFailureCount</div>
+                    <div class="small text-muted">Sugerencias por fallo (IA)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card text-center border-info bg-info bg-opacity-10">
+                <div class="card-body py-3">
+                    <div class="fs-4 fw-bold text-info">@Model.TotalConversationsWithTransfers</div>
+                    <div class="small text-muted">Conversaciones con transfer/fallo</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-2 text-muted small">
+        Resultados: <span class="fw-semibold text-dark">@Model.TotalCount</span>
+        · Página <span class="fw-semibold">@Model.PageIndex</span> de <span class="fw-semibold">@Model.TotalPages</span>
+    </div>
+
+    @if (Model.Items == null || !Model.Items.Any())
+    {
+        <div class="alert alert-info">Todavía no se han registrado transferencias a humano en el historial de texto.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th class="text-end" style="width:130px">transfer_call</th>
+                        <th class="text-end" style="width:200px">Intención (human_escalation)</th>
+                        <th class="text-end" style="width:210px">Sugerencia por fallo (IA)</th>
+                        <th style="width:90px"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <div>@row.StartedAt.ToString("dd/MM/yyyy")</div>
+                                <div class="text-muted small">@row.StartedAt.ToString("HH:mm:ss")</div>
+                            </td>
+                            <td>
+                                @if (row.Type == "voice")
+                                {
+                                    <span class="badge bg-dark">🎙️ Voz</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">💬 Texto</span>
+                                }
+                            </td>
+                            <td class="text-end">@row.TransferCallCount</td>
+                            <td class="text-end">@row.TransferByIntentionCount</td>
+                            <td class="text-end">@row.TransferSuggestionsByFailureCount</td>
+                            <td>
+                                <a asp-controller="Historial"
+                                   asp-action="Detail"
+                                   asp-route-id="@row.ConversationId"
+                                   class="btn btn-sm btn-outline-primary">Ver</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div>
+                @if (Model.HasPrev)
+                {
+                    <a asp-action="Index"
+                       asp-route-from="@(Model.From.HasValue ? Model.From.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-to="@(Model.To.HasValue ? Model.To.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-convType="@Model.ConversationType"
+                       asp-route-q="@Model.Query"
+                       asp-route-page="@(Model.PageIndex - 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn btn-sm btn-outline-primary">Anterior</a>
+                }
+            </div>
+            <div class="text-muted small">Navegación</div>
+            <div>
+                @if (Model.HasNext)
+                {
+                    <a asp-action="Index"
+                       asp-route-from="@(Model.From.HasValue ? Model.From.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-to="@(Model.To.HasValue ? Model.To.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-convType="@Model.ConversationType"
+                       asp-route-q="@Model.Query"
+                       asp-route-page="@(Model.PageIndex + 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn btn-sm btn-outline-primary">Siguiente</a>
+                }
+            </div>
+        </div>
+    }
+</div>
+
